@@ -1,56 +1,59 @@
 
-
 /*
 =============================================================
-Bronze Layer - Table Creation Script
+Project: SQL Data Warehouse
+Layer: Bronze
+Script: 02_bronze_layer.sql
+Database: datawarehouse
 =============================================================
 
-Script Purpose:
-    This script creates the six Bronze Layer tables inside
-    the datawarehouse database.
+PURPOSE:
+    This script creates and loads the Bronze Layer of the
+    data warehouse using raw CRM and ERP CSV files.
 
-    The Bronze Layer stores raw data imported from CRM
-    and ERP source systems without applying transformations.
+OPERATIONS:
+    1. Configure local file loading.
+    2. Create six Bronze tables.
+    3. Load raw CSV data into the tables.
+    4. Validate the imported data using row counts.
 
-Tables Created:
-    CRM:
-        1. bronze.crm_cust_info
-        2. bronze.crm_prd_info
-        3. bronze.crm_sales_details
+LOADING STRATEGY:
+    Full Load (Drop, Create, and Import).
 
-    ERP:
-        4. bronze.erp_cust_az12
-        5. bronze.erp_loc_a101
-        6. bronze.erp_px_cat_g1v2
-
-Important Notes:
-    - Existing tables are dropped before recreation.
-    - Column names and data types follow the source CSV files.
-    - No data cleaning or transformation is performed here.
-    - In this project, names such as `bronze.crm_cust_info`
-      are literal table names inside the datawarehouse database.
-    - MySQL uses backticks to quote these table names.
+IMPORTANT:
+    - Raw data is stored without business transformations.
+    - Existing Bronze tables are dropped and recreated.
+    - CSV file paths must be updated if the project is moved
+      to another computer.
+    - LOCAL INFILE must be enabled on the server and client.
 
 =============================================================
 */
 
 
 -- ===========================================================
--- 1. Create and Select Database
+-- 1. DATABASE CONFIGURATION
 -- ===========================================================
 
 CREATE DATABASE IF NOT EXISTS datawarehouse;
 
 USE datawarehouse;
 
+-- Check local file loading configuration.
+SHOW GLOBAL VARIABLES LIKE 'local_infile';
+
+-- Enable local file loading.
+SET GLOBAL local_infile = 1;
+
 
 -- ===========================================================
--- 2. CRM Tables
+-- 2. CREATE CRM TABLES
 -- ===========================================================
+
 
 -- -----------------------------------------------------------
--- Table: bronze.crm_cust_info
--- Purpose: Stores raw customer master information.
+-- 2.1 Table: bronze.crm_cust_info
+-- Purpose: Customer master information.
 -- -----------------------------------------------------------
 
 DROP TABLE IF EXISTS `bronze.crm_cust_info`;
@@ -67,8 +70,8 @@ CREATE TABLE `bronze.crm_cust_info` (
 
 
 -- -----------------------------------------------------------
--- Table: bronze.crm_prd_info
--- Purpose: Stores raw product master information.
+-- 2.2 Table: bronze.crm_prd_info
+-- Purpose: Product master information.
 -- -----------------------------------------------------------
 
 DROP TABLE IF EXISTS `bronze.crm_prd_info`;
@@ -85,8 +88,8 @@ CREATE TABLE `bronze.crm_prd_info` (
 
 
 -- -----------------------------------------------------------
--- Table: bronze.crm_sales_details
--- Purpose: Stores raw sales transaction information.
+-- 2.3 Table: bronze.crm_sales_details
+-- Purpose: Sales transaction information.
 -- -----------------------------------------------------------
 
 DROP TABLE IF EXISTS `bronze.crm_sales_details`;
@@ -105,12 +108,13 @@ CREATE TABLE `bronze.crm_sales_details` (
 
 
 -- ===========================================================
--- 3. ERP Tables
+-- 3. CREATE ERP TABLES
 -- ===========================================================
 
+
 -- -----------------------------------------------------------
--- Table: bronze.erp_cust_az12
--- Purpose: Stores additional customer information.
+-- 3.1 Table: bronze.erp_cust_az12
+-- Purpose: Additional customer information.
 -- -----------------------------------------------------------
 
 DROP TABLE IF EXISTS `bronze.erp_cust_az12`;
@@ -123,8 +127,8 @@ CREATE TABLE `bronze.erp_cust_az12` (
 
 
 -- -----------------------------------------------------------
--- Table: bronze.erp_loc_a101
--- Purpose: Stores customer location information.
+-- 3.2 Table: bronze.erp_loc_a101
+-- Purpose: Customer location information.
 -- -----------------------------------------------------------
 
 DROP TABLE IF EXISTS `bronze.erp_loc_a101`;
@@ -136,8 +140,8 @@ CREATE TABLE `bronze.erp_loc_a101` (
 
 
 -- -----------------------------------------------------------
--- Table: bronze.erp_px_cat_g1v2
--- Purpose: Stores product category information.
+-- 3.3 Table: bronze.erp_px_cat_g1v2
+-- Purpose: Product category information.
 -- -----------------------------------------------------------
 
 DROP TABLE IF EXISTS `bronze.erp_px_cat_g1v2`;
@@ -151,9 +155,136 @@ CREATE TABLE `bronze.erp_px_cat_g1v2` (
 
 
 -- ===========================================================
--- 4. Bronze Table Creation Completed
+-- 4. LOAD CRM DATA
 -- ===========================================================
 
--- The six Bronze tables have now been created.
--- CSV data loading is handled separately.
--- Data validation will be performed in a separate script.
+
+-- -----------------------------------------------------------
+-- 4.1 Load CRM Customer Data
+-- Source: cust_info.csv
+-- -----------------------------------------------------------
+
+LOAD DATA LOCAL INFILE
+'C:/Apps/Data with baraa/SQL/sql-data-warehouse-project/sql-data-warehouse-project/datasets/source_crm/cust_info.csv'
+INTO TABLE `bronze.crm_cust_info`
+FIELDS TERMINATED BY ','
+OPTIONALLY ENCLOSED BY '"'
+LINES TERMINATED BY '\r\n'
+IGNORE 1 ROWS;
+
+
+-- -----------------------------------------------------------
+-- 4.2 Load CRM Product Data
+-- Source: prd_info.csv
+-- -----------------------------------------------------------
+
+LOAD DATA LOCAL INFILE
+'C:/Apps/Data with baraa/SQL/sql-data-warehouse-project/sql-data-warehouse-project/datasets/source_crm/prd_info.csv'
+INTO TABLE `bronze.crm_prd_info`
+FIELDS TERMINATED BY ','
+OPTIONALLY ENCLOSED BY '"'
+LINES TERMINATED BY '\r\n'
+IGNORE 1 ROWS;
+
+
+-- -----------------------------------------------------------
+-- 4.3 Load CRM Sales Data
+-- Source: sales_details.csv
+-- -----------------------------------------------------------
+
+LOAD DATA LOCAL INFILE
+'C:/Apps/Data with baraa/SQL/sql-data-warehouse-project/sql-data-warehouse-project/datasets/source_crm/sales_details.csv'
+INTO TABLE `bronze.crm_sales_details`
+FIELDS TERMINATED BY ','
+OPTIONALLY ENCLOSED BY '"'
+LINES TERMINATED BY '\r\n'
+IGNORE 1 ROWS;
+
+
+-- ===========================================================
+-- 5. LOAD ERP DATA
+-- ===========================================================
+
+
+-- -----------------------------------------------------------
+-- 5.1 Load ERP Customer Data
+-- Source: CUST_AZ12.csv
+-- -----------------------------------------------------------
+
+LOAD DATA LOCAL INFILE
+'C:/Apps/Data with baraa/SQL/sql-data-warehouse-project/sql-data-warehouse-project/datasets/source_erp/CUST_AZ12.csv'
+INTO TABLE `bronze.erp_cust_az12`
+FIELDS TERMINATED BY ','
+OPTIONALLY ENCLOSED BY '"'
+LINES TERMINATED BY '\r\n'
+IGNORE 1 ROWS;
+
+
+-- -----------------------------------------------------------
+-- 5.2 Load ERP Location Data
+-- Source: LOC_A101.csv
+-- -----------------------------------------------------------
+
+LOAD DATA LOCAL INFILE
+'C:/Apps/Data with baraa/SQL/sql-data-warehouse-project/sql-data-warehouse-project/datasets/source_erp/LOC_A101.csv'
+INTO TABLE `bronze.erp_loc_a101`
+FIELDS TERMINATED BY ','
+OPTIONALLY ENCLOSED BY '"'
+LINES TERMINATED BY '\r\n'
+IGNORE 1 ROWS;
+
+
+-- -----------------------------------------------------------
+-- 5.3 Load ERP Product Category Data
+-- Source: PX_CAT_G1V2.csv
+-- -----------------------------------------------------------
+
+LOAD DATA LOCAL INFILE
+'C:/Apps/Data with baraa/SQL/sql-data-warehouse-project/sql-data-warehouse-project/datasets/source_erp/PX_CAT_G1V2.csv'
+INTO TABLE `bronze.erp_px_cat_g1v2`
+FIELDS TERMINATED BY ','
+OPTIONALLY ENCLOSED BY '"'
+LINES TERMINATED BY '\r\n'
+IGNORE 1 ROWS;
+
+
+-- ===========================================================
+-- 6. DATA VALIDATION
+-- ===========================================================
+
+-- Check the number of records imported into each table.
+
+SELECT 'crm_cust_info' AS table_name,
+       COUNT(*) AS total_rows
+FROM `bronze.crm_cust_info`
+
+UNION ALL
+
+SELECT 'crm_prd_info', COUNT(*)
+FROM `bronze.crm_prd_info`
+
+UNION ALL
+
+SELECT 'crm_sales_details', COUNT(*)
+FROM `bronze.crm_sales_details`
+
+UNION ALL
+
+SELECT 'erp_cust_az12', COUNT(*)
+FROM `bronze.erp_cust_az12`
+
+UNION ALL
+
+SELECT 'erp_loc_a101', COUNT(*)
+FROM `bronze.erp_loc_a101`
+
+UNION ALL
+
+SELECT 'erp_px_cat_g1v2', COUNT(*)
+FROM `bronze.erp_px_cat_g1v2`;
+
+
+-- ===========================================================
+-- END OF BRONZE LAYER SCRIPT
+-- ===========================================================
+
